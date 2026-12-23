@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fundamentos para ESP32</title>
+<meta name="claude:search" content="Guia interativo em português de fundamentos de eletrônica para quem programa e está começando com ESP32. Explica tensão, corrente, resistência, potência, componentes, protoboard, pinos, PWM e motores. A pessoa mexe em simuladores e calculadoras (LED, lei de Ohm, divisor de tensão, código de cores) e copia código de experimentos. Visual azul e branco com fios vermelhos. Curso, apostila, tutorial de eletrônica básica.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15181d);--soft:light-dark(#eef0ea,#20252c);--ink:light-dark(#15181d,#eef0ea);--dim:light-dark(#515963,#b0b8c1);--line:light-dark(#c9cec6,#404852);--red:light-dark(#cf1b27,#ff757b);--blue:light-dark(#1746d1,#8fb0ff);--field:light-dark(#1746d1,#173a9e);--led:#ffd21f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(29px,3.8vw,42px);margin-bottom:16px;max-width:24ch}h3{font-size:23px;margin-bottom:8px}
+p{margin:0 0 14px;max-width:68ch}ul,ol{margin:0 0 14px;padding-left:22px;max-width:68ch}li{margin-bottom:6px}
+a{color:var(--blue)}
+.band{padding:clamp(34px,5vw,68px) max(5vw,16px)}.in{max-width:1200px;margin:auto}
+.soft{background:var(--soft)}.field{background:var(--field);color:#fff}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 44px;align-items:start}
+.hero{display:grid;gap:28px 44px;align-items:center}
+@media(min-width:860px){.hero{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.panel{background:var(--bg);color:var(--ink);border-radius:10px;padding:18px}
+.soft .panel{border:1px solid var(--line)}.plain .panel{background:var(--soft)}
+nav{background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:4px;padding:0 max(5vw,16px);max-width:none}
+nav a{padding:12px 10px;white-space:nowrap;color:var(--ink);text-decoration:none;font-weight:500}nav a:hover{text-decoration:underline}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+.scroll,pre{overflow-x:auto}.scroll a{flex:none}
+svg{display:block;width:100%;height:auto;max-width:560px;margin:auto;fill:currentColor}svg text{font:500 15px Barlow,system-ui,sans-serif;fill:currentColor}
+label{display:block;font-weight:500;margin-top:8px}
+input,select,button{font:500 16px Barlow,system-ui,sans-serif;min-height:44px;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--field);display:block;margin:0}
+input[type=number],select{width:100%;background:var(--bg);border:1px solid var(--dim);border-radius:6px;padding:0 10px}
+button{background:var(--bg);border:1px solid var(--dim);border-radius:6px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--field);color:#fff;border-color:var(--field)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:4px 14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin:14px 0 8px}
+.out b{display:block;font:700 28px/1.1 "Barlow Semi Condensed",sans-serif}.out span{font-size:15px;color:var(--dim)}
+.say{font-weight:500;margin:8px 0 0;min-height:3.1em}.bad{color:var(--red)}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:30px}
+.four strong.u{display:block;font:700 54px/1 "Barlow Semi Condensed",sans-serif;color:var(--red);margin-bottom:6px}
+.four p{font-size:16px}
+.formula{font:700 clamp(30px,5vw,46px)/1.15 "Barlow Semi Condensed",sans-serif;margin:0 0 12px}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:34px 36px}
+.parts svg{height:84px;width:170px;margin:0 0 8px}.parts p{font-size:16px;margin-bottom:8px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+pre{background:#15181d;color:#eef0ea;border-radius:8px;padding:16px;font:14px/1.5 ui-monospace,Menlo,monospace;margin:0 0 14px;tab-size:2}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;overflow-wrap:anywhere}pre code{font-size:14px;overflow-wrap:normal}
+.lab{padding:30px 0;border-top:1px solid var(--line)}.lab:first-of-type{border-top:0}
+.cp{margin-bottom:8px}
+details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;font-weight:700}
+.warn{background:var(--red);color:light-dark(#fff,#15181d)}.warn a{color:inherit}
+.hole{cursor:pointer}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td:first-child{font-weight:700}}
+</style></head><body>
+
+<header class="band field"><div class="in hero">
+<div><h1>Eletrônica do zero para criar projetos com ESP32</h1>
+<p style="margin-top:18px;font-size:19px">Um circuito é um caminho fechado. A fonte empurra, a corrente circula e cada componente usa um pouco da energia no trajeto.</p>
+<p>Mexa no simulador: aumente a tensão e veja a corrente subir. Aumente o resistor e veja ela cair. Quase tudo neste guia é consequência disso.</p></div>
+<div class="panel">
+<svg viewBox="0 0 420 262" role="img" aria-label="Circuito com fonte, resistor e LED. Pontos mostram a corrente circulando.">
+<path d="M60 90V40H340V98" fill="none" stroke="var(--red)" stroke-width="6" stroke-linejoin="round"/>
+<path d="M340 150V226H60V180" fill="none" stroke="var(--blue)" stroke-width="6" stroke-linejoin="round"/>
+<path id="loop" d="M60 90V40H340V226H60V180" fill="none"/>
+<g id="dots" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"></g>
+<rect x="38" y="90" width="44" height="90" rx="5" fill="#2b3138"/><rect x="38" y="90" width="44" height="26" rx="5" fill="#d98a3d"/><rect x="50" y="83" width="20" height="8" fill="#aab1b8"/>
+<text x="60" y="109" text-anchor="middle" style="fill:#15181d;font-weight:700">+</text><text x="60" y="168" text-anchor="middle" style="fill:#fff;font-weight:700">−</text>
+<text x="94" y="140" id="hV"></text>
+<g id="hR"></g><text x="200" y="80" text-anchor="middle" id="hRt"></text>
+<circle id="glow" cx="340" cy="122" r="56" fill="var(--led)" opacity="0"/>
+<path d="M318 146V120a22 22 0 0 1 44 0V146Z" id="bulb" stroke="var(--ink)" stroke-width="2"/><rect x="313" y="144" width="54" height="9" rx="2" id="base" stroke="var(--ink)" stroke-width="2"/>
+<text x="300" y="128" text-anchor="end" id="hL"></text><text x="200" y="250" text-anchor="middle">volta pelo GND</text>
+</svg>
+<label for="v">Tensão da fonte</label><input type="range" id="v" min="0" max="12" step="0.1" value="3.3">
+<div class="f"><div><label for="r">Resistor</label><select id="r"></select></div><div><label for="l">Cor do LED</label><select id="l"><option value="2">Vermelho (2,0 V)</option><option value="2.1">Amarelo (2,1 V)</option><option value="3">Azul (3,0 V)</option></select></div></div>
+<div class="out" id="hO"></div><p class="say" id="hS" aria-live="polite"></p>
+</div></div></header>
+
+<nav aria-label="Seções"><div class="in scroll"><a href="#grandezas">Grandezas</a><a href="#circuito">Circuito e GND</a><a href="#ohm">Lei de Ohm</a><a href="#potencia">Potência</a><a href="#serie">Série e paralelo</a><a href="#divisor">Divisor</a><a href="#pecas">Componentes</a><a href="#protoboard">Protoboard</a><a href="#esp">ESP32</a><a href="#pwm">PWM</a><a href="#motor">Motores</a><a href="#labs">Experimentos</a><a href="#defeito">Não funcionou</a></div></nav>
+
+<main>
+<section class="band" id="grandezas"><div class="in"><h2>Quatro grandezas explicam quase tudo</h2>
+<p>Eletricidade é carga elétrica em movimento. No fio de cobre, quem se move são os elétrons. Imagine uma caixa d’água ligada a um cano: a comparação não é perfeita, mas funciona bem para começar.</p>
+<div class="four" style="margin-top:28px">
+<div><strong class="u">V</strong><h3>Tensão, em volts</h3><p>O <b>empurrão</b>. É a pressão da água por causa da altura da caixa. Sempre é medida <b>entre dois pontos</b>: “3,3 V” quer dizer 3,3 V acima do GND.</p><p>Pilha AA: 1,5 V. USB: 5 V. Pino do ESP32: 3,3 V. Tomada: 127 ou 220 V.</p></div>
+<div><strong class="u">A</strong><h3>Corrente, em ampères</h3><p>A <b>quantidade que passa</b> por segundo. É a vazão da água. A corrente atravessa o componente; a tensão existe entre as pontas dele.</p><p>LED: 5 a 20 mA. ESP32 com Wi-Fi: perto de 100 mA, com picos bem maiores. Motor pequeno: 100 mA a 1 A.</p></div>
+<div><strong class="u">Ω</strong><h3>Resistência, em ohms</h3><p>A <b>dificuldade</b> de passar. É um cano mais estreito. Mais ohms, menos corrente para o mesmo empurrão.</p><p>Fio: quase 0 Ω. Resistor de LED: 220 Ω. Resistor de botão: 10 kΩ. Ar: praticamente infinito.</p></div>
+<div><strong class="u">W</strong><h3>Potência, em watts</h3><p>A <b>energia usada por segundo</b>. É a força da roda d’água: depende da pressão e da vazão juntas. Vira luz, movimento ou calor.</p><p>LED comum: 0,02 W. ESP32: 0,5 W. Ventilador de mesa: 40 W. Chuveiro: 5.500 W.</p></div>
+</div>
+<h3 style="margin-top:34px">Os prefixos que confundem no começo</h3>
+<p><b>m (mili)</b> divide por mil: 20 mA = 0,020 A. <b>k (quilo)</b> multiplica por mil: 10 kΩ = 10.000 Ω. <b>µ (micro)</b> divide por um milhão: 100 µF = 0,0001 F. Antes de usar uma fórmula, converta tudo para V, A e Ω.</p>
+<p><b>A fonte oferece, a carga puxa.</b> Uma fonte de 5 V e 3 A não empurra 3 A para dentro do ESP32. A placa puxa só o que precisa. A tensão precisa ser a certa; a corrente da fonte pode sobrar.</p>
+</div></section>
+
+<section class="band soft" id="circuito"><div class="in"><h2>Sem caminho de volta, nada acontece</h2>
+<div class="two"><div><p>A corrente precisa sair do positivo, passar pelo componente e <b>voltar</b> para a mesma fonte. Se você soltar um fio em qualquer ponto, o circuito inteiro para.</p>
+<p><b>GND</b> é o ponto que combinamos chamar de 0 V. É a referência de todas as medidas e o caminho de volta. Por isso, quando você usa duas fontes no mesmo projeto (USB no ESP32 e 12 V no motor), os GNDs quase sempre precisam estar <b>ligados entre si</b>. Sem isso, “3,3 V” não significa nada para o outro lado.</p>
+<p><b>Curto-circuito</b> é ligar o positivo ao GND sem nada no meio. Com resistência perto de zero, a corrente dispara e algo esquenta: o fio, a fonte ou a placa.</p>
+<p><b>O sentido:</b> nos desenhos, a corrente vai do + para o −. Os elétrons fazem o contrário, mas isso não muda nenhuma conta.</p></div>
+<div class="panel"><svg viewBox="0 0 420 220" role="img" aria-label="Circuito aberto, fechado ou em curto"><path d="M60 80V40H170M250 40H350V85M350 135V190H60V130" fill="none" stroke="currentColor" stroke-width="5"/><rect x="36" y="80" width="48" height="50" rx="5" fill="var(--field)"/><text x="60" y="111" text-anchor="middle" style="fill:#fff">fonte</text><path id="sw" d="M170 40L238 6" stroke="var(--red)" stroke-width="6" stroke-linecap="round"/><circle cx="170" cy="40" r="6"/><circle cx="250" cy="40" r="6"/><path id="short" d="M130 40V190" stroke="var(--red)" stroke-width="7"/><circle cx="350" cy="110" r="25" id="lamp" stroke="currentColor" stroke-width="3"/><text x="312" y="115" text-anchor="end">lâmpada</text></svg>
+<div class="row" id="cb"><button data-c="0">Aberto</button><button data-c="1">Fechado</button><button data-c="2">Em curto</button></div><p class="say" id="cS" aria-live="polite"></p></div></div>
+</div></section>
+
+<section class="band plain" id="ohm"><div class="in"><h2>A lei de Ohm é a conta que você mais vai usar</h2>
+<div class="two"><div><p class="formula">V = R × I</p><p>Tensão é resistência vezes corrente. Isolando os outros: <b>I = V ÷ R</b> e <b>R = V ÷ I</b>.</p>
+<h3>Exemplo: qual resistor usar no LED?</h3>
+<p>O LED não obedece à lei de Ohm. Ele “segura” uma tensão quase fixa, cerca de 2 V no vermelho, e o resistor fica com a sobra.</p>
+<ol><li>Sobra para o resistor: 3,3 − 2,0 = <b>1,3 V</b>.</li><li>Corrente desejada: 6 mA = 0,006 A. Já acende bem.</li><li>R = 1,3 ÷ 0,006 = <b>217 Ω</b>. O valor comercial mais próximo é 220 Ω.</li></ol>
+<p>Com 330 Ω passam cerca de 4 mA: um pouco mais fraco e também correto. Se tiver dúvida, use o resistor maior.</p>
+<p><b>E o LED azul?</b> Ele segura perto de 3 V. Sobra só 0,3 V, e com 220 Ω passa pouco mais de 1 mA. Por isso o azul e o branco podem ficar fracos em 3,3 V.</p></div>
+<div class="panel"><h3>Calculadora</h3><label for="oq">Quero descobrir</label><select id="oq"><option value="i">Corrente (I)</option><option value="r">Resistência (R)</option><option value="v">Tensão (V)</option></select>
+<div class="f"><div><label for="oa" id="oaL"></label><input type="number" id="oa" value="1.3" min="0" step="any"></div><div><label for="ob" id="obL"></label><input type="number" id="ob" value="220" min="0" step="any"></div></div><div class="out" id="oO"></div><p class="say" id="oS"></p></div></div>
+</div></section>
+
+<section class="band soft" id="potencia"><div class="in"><h2>Potência diz o que esquenta e quanto a bateria dura</h2>
+<div class="two"><div><p class="formula">P = V × I</p>
+<ul><li><b>Porta USB comum:</b> 5 V × 0,5 A = 2,5 W. É todo o seu orçamento quando a placa está no computador.</li><li><b>Resistor do LED:</b> 1,3 V × 0,006 A = 0,008 W. O resistor comum aguenta 0,25 W, então fica frio.</li><li><b>Resistor de 10 Ω em 5 V:</b> passam 0,5 A e são 2,5 W. É dez vezes o limite. Ele queima.</li><li><b>Motor de 12 V e 0,5 A:</b> 6 W. O ESP32 não consegue fornecer isso; a fonte do motor, sim.</li></ul>
+<p><b>Regra prática:</b> escolha um componente que aguente pelo menos o dobro da potência calculada.</p>
+<p><b>Energia</b> é potência vezes tempo. Um ventilador de 40 W ligado por 10 horas usa 400 Wh, ou 0,4 kWh. É isso que aparece na conta de luz.</p></div>
+<div class="panel"><h3>Quanto dura a bateria?</h3><div class="f"><div><label for="bc">Bateria (mAh)</label><input type="number" id="bc" value="2000" min="0"></div><div><label for="bi">Consumo (mA)</label><input type="number" id="bi" value="100" min="0"></div></div><div class="out" id="bO"></div><p style="font-size:15px">Conta com 80% da capacidade, porque há perdas e a bateria nunca é usada até o zero. Em <i>deep sleep</i>, o chip gasta microampères, mas uma DevKit completa gasta alguns mA por causa do regulador, do LED e do USB.</p></div></div>
+</div></section>
+
+<section class="band plain" id="serie"><div class="in"><h2>Em série divide a tensão, em paralelo divide a corrente</h2>
+<div class="two"><div class="panel"><h3>Em série: um depois do outro</h3><svg viewBox="0 0 400 100" role="img" aria-label="Dois resistores em sequência"><path d="M10 50H390" stroke="currentColor" stroke-width="4"/><rect x="80" y="32" width="90" height="36" rx="6" fill="var(--red)"/><rect x="230" y="32" width="90" height="36" rx="6" fill="var(--field)"/><text x="125" y="24" text-anchor="middle">R1</text><text x="275" y="24" text-anchor="middle">R2</text></svg><p>Só existe um caminho, então a corrente é <b>a mesma</b> nos dois. As resistências se somam e as tensões também.</p><div class="out" id="sO"></div></div>
+<div class="panel"><h3>Em paralelo: lado a lado</h3><svg viewBox="0 0 400 100" role="img" aria-label="Dois resistores lado a lado"><path d="M10 50H90M90 20V80M90 20H310M90 80H310M310 20V80M310 50H390" stroke="currentColor" stroke-width="4" fill="none"/><rect x="155" y="4" width="90" height="32" rx="6" fill="var(--red)"/><rect x="155" y="64" width="90" height="32" rx="6" fill="var(--field)"/><text x="135" y="44" text-anchor="end">R1</text><text x="135" y="72" text-anchor="end">R2</text></svg><p>As pontas são as mesmas, então a tensão é <b>a mesma</b> nos dois. As correntes se somam, e a resistência total fica menor que a menor delas.</p><div class="out" id="pO"></div></div></div>
+<div class="f" style="max-width:620px;margin-top:14px"><div><label for="sv">Fonte (V)</label><input type="number" id="sv" value="3.3" min="0" step="any"></div><div><label for="s1">R1 (Ω)</label><input type="number" id="s1" value="220" min="1"></div><div><label for="s2">R2 (Ω)</label><input type="number" id="s2" value="330" min="1"></div></div>
+<p style="margin-top:20px">Essas duas regras têm nome: <b>leis de Kirchhoff</b>. O que entra em um ponto sai dele, e as tensões gastas no caminho somam a tensão da fonte.</p>
+<p><b>Na prática:</b> use <b>um resistor para cada LED</b>. Dois LEDs em paralelo com um resistor só não dividem a corrente igualmente. Dois LEDs vermelhos em série precisam de cerca de 4 V, então não acendem direito em 3,3 V.</p>
+</div></section>
+
+<section class="band soft" id="divisor"><div class="in"><h2>O divisor de tensão deixa o ESP32 ler o mundo</h2>
+<div class="two"><div><p>Dois resistores em série repartem a tensão na proporção dos seus valores. O ponto do meio entrega só uma parte dela.</p><p class="formula" style="font-size:clamp(23px,4vw,34px)">Vmeio = V × R2 ÷ (R1 + R2)</p>
+<ul><li><b>Baixar um sinal de 5 V:</b> com R1 = 10 kΩ e R2 = 15 kΩ, um sensor de 5 V chega ao pino com 3,0 V.</li><li><b>Ler luz ou temperatura:</b> troque um dos resistores por um LDR ou termistor. A resistência muda, a tensão do meio muda junto, e o ESP32 lê.</li><li><b>Potenciômetro:</b> é um divisor pronto. O botão move o ponto do meio.</li></ul>
+<p><b>Não use para alimentar nada.</b> Se você ligar uma carga no meio, a proporção muda e a tensão cai. Para alimentar, use um regulador.</p></div>
+<div class="panel"><svg viewBox="0 0 400 240" role="img" aria-label="Divisor de tensão com saída para o pino do ESP32"><path d="M110 28V212" stroke="currentColor" stroke-width="4"/><path d="M110 120H262" stroke="var(--red)" stroke-width="4"/><rect x="92" y="46" width="36" height="56" rx="5" fill="var(--red)"/><rect x="92" y="138" width="36" height="56" rx="5" fill="var(--field)"/><circle cx="110" cy="120" r="6"/><text x="110" y="20" text-anchor="middle" id="dT"></text><text x="110" y="232" text-anchor="middle">GND</text><text x="80" y="79" text-anchor="end">R1</text><text x="80" y="171" text-anchor="end">R2</text><rect x="262" y="82" width="122" height="76" rx="6" fill="#2b3138"/><text x="323" y="116" text-anchor="middle" style="fill:#fff">ESP32</text><text x="323" y="138" text-anchor="middle" style="fill:#fff">GPIO 34</text></svg>
+<label for="dv">Tensão de entrada (V)</label><input type="range" id="dv" min="0" max="12" step=".1" value="5"><div class="f"><div><label for="d1">R1 (Ω)</label><input type="number" id="d1" value="10000" min="1"></div><div><label for="d2">R2 (Ω)</label><input type="number" id="d2" value="15000" min="1"></div></div><div class="out" id="dO"></div><p class="say" id="dS" aria-live="polite"></p></div></div>
+</div></section>
+
+<section class="band plain" id="pecas"><div class="in"><h2>O papel de cada componente e como ligar</h2>
+<div class="parts" id="parts"></div>
+<div class="two" style="margin-top:44px"><div><h3>Leia as cores do resistor</h3><p>Deixe a faixa mais afastada das outras à direita: é a tolerância. As primeiras são algarismos e a seguinte diz quantos zeros acrescentar.</p><p>Muitos kits trazem resistores de <b>5 faixas</b>. Neles, 220 Ω é vermelho, vermelho, preto, preto. Nos de 4 faixas, é vermelho, vermelho, marrom.</p><p>Como você está sem multímetro, separe os resistores por valor e anote na fita de papel. Marrom, vermelho e laranja enganam com pouca luz.</p></div>
+<div class="panel"><div class="row" style="margin-top:0"><button id="k4" aria-pressed="false">4 faixas</button><button id="k5" aria-pressed="true">5 faixas</button></div><svg viewBox="0 0 400 90" id="kS" role="img" aria-label="Resistor com as cores escolhidas"></svg><div class="f"><div><label for="c1">1ª faixa</label><select id="c1"></select></div><div><label for="c2">2ª faixa</label><select id="c2"></select></div><div id="c3w"><label for="c3">3ª faixa</label><select id="c3"></select></div><div><label for="c4">Zeros</label><select id="c4"></select></div></div><div class="out" id="kO"></div></div></div>
+</div></section>
+
+<section class="band soft" id="protoboard"><div class="in"><h2>Na protoboard, cinco furos são um fio só</h2>
+<div class="two"><div><p>Cada furo tem um endereço: uma <b>letra</b> e um <b>número</b>. Furos com o mesmo número são ligados por dentro em dois grupos: <b>a, b, c, d, e</b> de um lado e <b>f, g, h, i, j</b> do outro.</p>
+<ul><li>O vão do meio separa os grupos: e5 e f5 <b>não</b> se tocam.</li><li>Números diferentes nunca se tocam: j5 e j6 são fios diferentes.</li><li>Os trilhos <b>+</b> e <b>−</b> correm no comprimento. Em alguns modelos eles são cortados no meio.</li></ul>
+<p><b>Com a sua placa:</b> um lado dos pinos está na letra i e a letra j ficou livre. Para usar um pino, leia o nome dele na placa, veja o número da protoboard ao lado e espete o jumper no <b>j de mesmo número</b>.</p>
+<p><b>Erro clássico:</b> colocar as duas pernas do LED no mesmo número. Elas ficam ligadas uma na outra e o LED não acende.</p></div>
+<div class="panel"><p style="margin-bottom:8px">Toque em um furo para ver tudo que está ligado a ele.</p><div class="scroll"><svg id="bb" viewBox="0 0 430 330" style="min-width:320px" role="img" aria-label="Protoboard com furos selecionáveis"></svg></div><div class="row" id="bbB"><button data-g="B5">Furo j5</button><button data-g="A5">Furo a5</button><button data-g="P0">Trilho +</button></div><p class="say" id="bbS" aria-live="polite"></p></div></div>
+</div></section>
+
+<section class="band plain" id="esp"><div class="in"><h2>O ESP32 pensa e sinaliza, mas não faz força</h2>
+<div class="four"><div><strong class="u">3,3 V</strong><p>É o máximo em qualquer pino de sinal. <b>5 V em um GPIO pode matar o pino ou a placa.</b> Confira a saída de todo sensor alimentado com 5 V.</p></div><div><strong class="u">20 mA</strong><p>Trate como teto por pino, e use menos sempre que der. O limite absoluto do chip é 40 mA, mas isso não é valor de uso.</p></div><div><strong class="u">VIN</strong><p>Entrada de 5 V da placa. Ligada ao USB, serve também como saída de 5 V para módulos. Evite ligar USB e outra fonte no VIN ao mesmo tempo.</p></div><div><strong class="u">3V3</strong><p>Saída do regulador, para sensores e módulos pequenos. Não alimente motor nem servo por aqui: a queda de tensão reinicia o ESP32.</p></div></div>
+<h3 style="margin-top:36px">Os quatro jeitos de usar um pino</h3>
+<ul><li><b>Saída digital:</b> 0 V ou 3,3 V. <code>digitalWrite(23, HIGH)</code></li><li><b>Entrada digital:</b> lê ligado ou desligado. Um pino solto “flutua” e lê valores aleatórios. O <code>INPUT_PULLUP</code> resolve: um resistor interno mantém o pino em 3,3 V até o botão ligá-lo ao GND. Apertado lê <code>LOW</code>.</li><li><b>Entrada analógica (ADC):</b> transforma a tensão em um número de 0 a 4095. Ela é imprecisa perto dos extremos. Prefira <code>analogReadMilliVolts(34)</code>, que usa a calibração do chip.</li><li><b>PWM:</b> liga e desliga muito rápido para controlar brilho ou velocidade.</li></ul>
+<h3 style="margin-top:28px">Qual pino escolher na DevKit de 30 pinos</h3>
+<table class="stack"><thead><tr><th>Pinos</th><th>Use para</th><th>Atenção</th></tr></thead><tbody>
+<tr><td>4, 13, 14, 16 a 19, 21 a 23, 25 a 27, 32, 33</td><td>Quase tudo. Comece por estes.</td><td>21 e 22 são o I²C padrão, usado por telas e sensores. O 14 pode piscar ao ligar.</td></tr>
+<tr><td>34, 35, 36 (VP), 39 (VN)</td><td>Ler sensores</td><td>Só entrada. Não acendem LED e não têm pull-up interno.</td></tr>
+<tr><td>32 a 36 e 39</td><td>Leitura analógica com Wi-Fi ligado</td><td>São do ADC1. Os analógicos do ADC2 (4, 13, 14, 25 a 27 e outros) não funcionam bem com o Wi-Fi ativo.</td></tr>
+<tr><td>2, 5, 12, 15</td><td>Só se faltar pino</td><td>O chip olha para eles ao ligar. O 12 em 3,3 V nessa hora pode impedir a placa de iniciar.</td></tr>
+<tr><td>1 (TX0), 3 (RX0)</td><td>Deixe livres</td><td>São a comunicação USB: upload e monitor serial.</td></tr></tbody></table>
+<h3 style="margin-top:32px">Como os módulos conversam com a placa</h3>
+<p><b>I²C</b> usa dois fios (SDA e SCL) e vários módulos dividem o mesmo par. É o de telas OLED e sensores. <b>SPI</b> usa mais fios e é mais rápido: cartão SD e telas coloridas. <b>UART</b> é a serial, com TX de um lado ligado ao RX do outro. Em todos eles, ligue também o GND.</p>
+</div></section>
+
+<section class="band soft" id="pwm"><div class="in"><h2>PWM é ligar e desligar tão rápido que parece meio-termo</h2>
+<div class="two"><div><p>O pino só sabe entregar 0 V ou 3,3 V. Se ele ficar ligado metade do tempo, milhares de vezes por segundo, o olho vê um LED com menos brilho e o motor gira mais devagar.</p><p>A fração do tempo ligado se chama <b>duty cycle</b>. É o que o seu sketch atual faz: <code>ledcAttach(LED, 5000, 8)</code> cria 5.000 ciclos por segundo com 8 bits, ou seja, valores de 0 a 255.</p><p><b>Cuidado com o resistor:</b> durante cada pulso o LED recebe a tensão inteira. O PWM não substitui o resistor.</p></div>
+<div class="panel"><svg viewBox="0 0 420 150" role="img" aria-label="Onda PWM e brilho do LED"><text x="8" y="28">3,3 V</text><text x="8" y="126">0 V</text><path id="wv" fill="none" stroke="var(--red)" stroke-width="4"/><circle cx="376" cy="72" r="28" fill="#4a4f2c"/><circle id="wl" cx="376" cy="72" r="28" fill="var(--led)"/></svg><label for="w">Duty (0 a 255)</label><input type="range" id="w" min="0" max="255" value="90"><div class="out" id="wO"></div><p><code id="wC"></code></p></div></div>
+</div></section>
+
+<section class="band plain" id="motor"><div class="in"><h2>Para mover coisas, o pino comanda e a fonte faz a força</h2>
+<div class="two"><div><p>Um motor puxa muito mais que 20 mA, e na partida ou travado pode puxar várias vezes a corrente normal. Ligado direto no GPIO, ele queima o pino. A solução é um <b>MOSFET</b>: uma chave eletrônica em que o pino só dá a ordem.</p>
+<ol><li>O + da fonte de 12 V vai para o motor.</li><li>O outro fio do motor vai para o <b>dreno</b> (D) do MOSFET.</li><li>O <b>source</b> (S) do MOSFET vai para o GND.</li><li>O GPIO vai para o <b>gate</b> (G), passando por 220 Ω.</li><li>Um resistor de 10 kΩ do gate ao GND mantém o motor parado enquanto a placa inicia.</li><li>Um <b>diodo</b> em paralelo com o motor, com a faixa virada para o +, absorve o pico de tensão que o motor gera ao desligar.</li><li>O GND do ESP32 e o da fonte ficam ligados.</li></ol>
+<p><b>Qual MOSFET?</b> Precisa ser de nível lógico e ligar bem com 3,3 V no gate. Procure no datasheet a resistência R<sub>DS(on)</sub> especificada em 2,5 V ou 3,3 V, como no AO3400. O IRF520, comum em módulos baratos, precisa de cerca de 10 V e não é adequado.</p></div>
+<div class="panel"><svg viewBox="0 0 420 390" role="img" aria-label="Esquema: motor de 12 V ligado ao dreno do MOSFET, diodo em paralelo, gate comandado pelo GPIO e GND comum">
+<path d="M270 40V80M270 130V205M270 270V350M270 60H350V88M350 122V165H270" fill="none" stroke="currentColor" stroke-width="4"/>
+<text x="270" y="28" text-anchor="middle" style="fill:var(--red);font-weight:700">+12 V</text>
+<circle cx="270" cy="105" r="27" fill="var(--bg)" stroke="currentColor" stroke-width="4"/><text x="270" y="111" text-anchor="middle" style="font-weight:700;font-size:18px">M</text><text x="233" y="111" text-anchor="end">motor</text>
+<path d="M335 121H365L350 94Z" fill="currentColor"/><path d="M334 92H366" stroke="var(--red)" stroke-width="5"/><text x="371" y="112">diodo</text>
+<rect x="238" y="203" width="64" height="68" rx="5" fill="#2b3138"/><text x="270" y="223" text-anchor="middle" style="fill:#fff">D</text><text x="249" y="243" text-anchor="middle" style="fill:#fff">G</text><text x="270" y="264" text-anchor="middle" style="fill:#fff">S</text><text x="312" y="242">MOSFET</text>
+<path d="M92 238H238" stroke="var(--red)" stroke-width="4"/><rect x="112" y="226" width="54" height="24" rx="4" fill="#e3c79a" stroke="currentColor"/><text x="139" y="216" text-anchor="middle">220 Ω</text>
+<path d="M200 238V350" stroke="currentColor" stroke-width="4"/><rect x="188" y="272" width="24" height="50" rx="4" fill="#e3c79a" stroke="currentColor"/><text x="180" y="302" text-anchor="end">10 kΩ</text>
+<rect x="8" y="196" width="84" height="104" rx="6" fill="var(--field)"/><text x="50" y="220" text-anchor="middle" style="fill:#fff">ESP32</text><text x="84" y="243" text-anchor="end" style="fill:#fff">GPIO 25</text><text x="50" y="288" text-anchor="middle" style="fill:#fff">GND</text>
+<path d="M50 300V350H330" fill="none" stroke="var(--blue)" stroke-width="5"/><circle cx="200" cy="350" r="5"/><circle cx="270" cy="350" r="5"/><circle cx="270" cy="60" r="5"/><circle cx="270" cy="165" r="5"/><text x="190" y="378" text-anchor="middle">GND comum: placa e fonte de 12 V</text></svg></div></div>
+<h3 style="margin-top:34px">Pensando no ventilador de parede</h3>
+<div class="two"><div><p><b>Motor DC de 2 fios, de 5 a 24 V:</b> o circuito acima controla a velocidade por PWM. Para inverter o sentido, use uma ponte H.</p><p><b>Ventoinha de PC de 4 fios:</b> um ótimo primeiro ventilador. Ela recebe 12 V direto e tem um fio só para o PWM, em torno de 25 kHz. Esse fio pode ter 5 V vindos da própria ventoinha, então use um transistor entre ele e o GPIO.</p></div><div><p><b>Motor brushless de 3 fios:</b> é silencioso e eficiente, mas precisa de um driver próprio (ESC). O MOSFET sozinho não resolve.</p><p><b>Escolha da fonte:</b> some a corrente do motor na partida com a do restante e deixe folga de 30% ou mais. Um regulador <i>buck</i> pode baixar os 12 V para os 5 V do VIN.</p></div></div>
+</div></section>
+
+<section class="band warn"><div class="in"><h2>Fique longe da tomada nesta fase</h2><p>127 e 220 V podem matar. Projetos até 24 V, com fonte pronta e certificada, evitam esse risco. Não abra fontes, não ligue rede elétrica na protoboard e, se precisar controlar um aparelho de tomada, use um produto fechado, como uma tomada inteligente.</p><p>Na bancada: desligue o USB antes de mudar fios, confira + e − antes de religar e, se algo esquentar ou cheirar, desconecte primeiro e investigue depois. Baterias de lítio não podem ser furadas, postas em curto nem carregadas sem um carregador próprio.</p></div></section>
+
+<section class="band" id="labs"><div class="in"><h2>Seis experimentos, do seu kit até o motor</h2><p>Os quatro primeiros usam só o ESP32, LEDs, resistores e jumpers. O quinto usa também o seu Wi-Fi. O código é para o core esp32 3.x, que você já tem instalado.</p><div id="labL"></div></div></section>
+
+<section class="band soft" id="defeito"><div class="in"><h2>Não funcionou? Siga nesta ordem</h2>
+<div class="two"><ol><li><b>Algo está quente?</b> Desconecte o USB agora. É curto ou peça invertida.</li><li><b>A placa aparece no computador?</b> Se não, troque o cabo: muitos só carregam e não transmitem dados.</li><li><b>O LED está no sentido certo?</b> A perna longa vai para o lado do +. Invertido, ele só não acende.</li><li><b>O LED e o resistor estão bons?</b> Ligue 3V3 → resistor → LED → GND, sem GPIO. Se acender, o problema está no pino ou no código.</li></ol>
+<ol start="5"><li><b>Os números da protoboard batem?</b> Um furo de diferença já abre o circuito.</li><li><b>O pino do código é o mesmo do fio?</b> D23 na placa é 23 no código.</li><li><b>A leitura fica pulando?</b> Falta pull-up ou o GND não é comum.</li><li><b>A placa reinicia sozinha?</b> <i>Brownout</i> no monitor quer dizer que a tensão caiu. Alimente o motor à parte.</li><li><b>“Resource busy” no upload?</b> Feche o monitor serial com Ctrl+C e envie de novo.</li></ol></div>
+<p><b>Próxima compra:</b> um multímetro digital simples. Com ele você mede tensão, confere resistores e testa se um fio conduz. Nunca meça corrente encostando as pontas direto no + e no − da fonte: nesse modo o multímetro é quase um fio, e isso é um curto.</p></div></section>
+
+<section class="band"><div class="in"><h2>Teste se ficou claro</h2><div id="qz"></div></div></section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i),n=(x,d=2)=>x.toLocaleString('pt-BR',{maximumFractionDigits:d});
+const eng=(x,u)=>{if(!isFinite(x))return'—';if(!x)return'0 '+u;const a=Math.abs(x);for(const[k,p]of[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ']])if(a>=k*.9995)return n(x/k,a/k<10?2:1)+' '+p+u;return n(x*1e6,3)+' µ'+u};
+const out=(id,a)=>$(id).innerHTML=a.map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('');
+const say=(id,t,b)=>{$(id).textContent=t;$(id).classList.toggle('bad',!!b)};
+const on=(ids,f)=>{ids.split(' ').forEach(i=>$(i).addEventListener('input',f));f()};
+const val=i=>Math.max(0,+$(i).value||0);
+const C=[['Preto','#17191c'],['Marrom','#7a3f1d'],['Vermelho','#d3202b'],['Laranja','#f07d1a'],['Amarelo','#f4cf1b'],['Verde','#1f8a45'],['Azul','#2459d6'],['Violeta','#7c3fa6'],['Cinza','#858b91'],['Branco','#fff']];
+const body=(x,y,w,h,b)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/3}" fill="#e3c79a" stroke="#6d5a38" stroke-width="1.5"/>`+b.map((c,i)=>`<rect x="${x+w*(i==b.length-1?.83:.13+i*.15)}" y="${y+1}" width="${w*.07}" height="${h-2}" fill="${c}"/>`).join('');
+
+// simulador do topo
+const Rs=[47,100,150,220,330,470,1000,2200,4700,10000];
+$('r').innerHTML=Rs.map(r=>`<option value="${r}"${r==220?' selected':''}>${eng(r,'Ω')}</option>`).join('');
+let cur=0;
+on('v r l',()=>{const v=+$('v').value,r=+$('r').value,f=+$('l').value,i=Math.max(0,(v-f)/r),m=i*1e3,burn=m>30;cur=burn?0:m;
+ const col=f==3?'#5a92ff':f==2?'#ff3b42':'#ffd21f',s=String(r);
+ $('hV').textContent=n(v,1)+' V';$('hRt').textContent=eng(r,'Ω');$('hL').textContent=burn?'queimou':'LED';
+ $('hR').innerHTML=body(145,24,110,32,[C[s[0]][1],C[s[1]][1],C[s.length-2][1],'#b8892b']);
+ $('glow').setAttribute('fill',col);$('glow').setAttribute('opacity',burn?0:Math.min(.55,Math.sqrt(m/20)*.5));
+ for(const e of['bulb','base'])$(e).setAttribute('fill',burn?'#3a3a3a':col);
+ $('v').setAttribute('aria-valuetext',n(v,1)+' volts');
+ out('hO',[[eng(i,'A'),'corrente'],[n(i?v-f:0)+' V','no resistor'],[eng(i*i*r,'W'),'calor no resistor']]);
+ say('hS',burn?'Corrente demais: o LED queimaria. Aumente o resistor ou baixe a tensão.':!i?'A tensão não chega ao mínimo desse LED. Não passa corrente e ele fica apagado.':v>3.35?`O LED funciona, mas ${n(v,1)} V vem de uma fonte externa, nunca de um pino do ESP32.`:m<2?'Passa pouca corrente: o LED acende fraco.':m>20?'Acende muito forte, acima do que um pino do ESP32 deve fornecer.':'Ideal: o LED acende bem e o pino do ESP32 trabalha com folga.',burn||m>20)});
+const loop=$('loop'),L=loop.getTotalLength(),N=16;$('dots').innerHTML='<circle r="6"/>'.repeat(N);
+const ds=[...$('dots').children];let ph=0,last=0;
+const place=()=>ds.forEach((d,k)=>{const p=loop.getPointAtLength((ph+k*L/N)%L);d.setAttribute('cx',p.x);d.setAttribute('cy',p.y)});place();
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const tick=t=>{const dt=Math.min(50,t-last);last=t;if(cur){ph=(ph+dt*.022*Math.sqrt(cur))%L;place()}requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+
+// aberto / fechado / curto
+const cs=c=>{$('sw').setAttribute('d',c==0?'M170 40L238 6':'M170 40H250');$('short').style.display=c==2?'':'none';$('lamp').setAttribute('fill',c==1?'#ffd21f':'transparent');document.querySelectorAll('#cb button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==c));say('cS',['Falta um pedaço do caminho. Há tensão na fonte, mas a corrente é zero.','O caminho está completo. A corrente passa pela lâmpada e volta para a fonte.','A corrente toma o atalho de resistência quase zero. A lâmpada apaga e a fonte esquenta.'][c],c==2)};
+$('cb').onclick=e=>{if(e.target.dataset.c)cs(+e.target.dataset.c)};cs(1);
+
+on('oq oa ob',()=>{const q=$('oq').value,a=val('oa'),b=val('ob');$('oaL').textContent=q=='v'?'Corrente (mA)':'Tensão (V)';$('obL').textContent=q=='r'?'Corrente (mA)':'Resistência (Ω)';
+ const V=q=='v'?a/1e3*b:a,I=q=='i'?a/b:q=='r'?b/1e3:a/1e3,R=q=='r'?a/(b/1e3):b,P=V*I;
+ out('oO',[[q=='i'?eng(I,'A'):q=='r'?eng(R,'Ω'):eng(V,'V'),q=='i'?'corrente':q=='r'?'resistência':'tensão'],[eng(P,'W'),'potência no resistor']]);
+ say('oS',!isFinite(P)||!isFinite(R)?'O divisor não pode ser zero. Resistência zero seria um curto.':P>.25?'Passa de 0,25 W: um resistor comum queimaria.':P>.125?'Passa da metade do limite de 0,25 W: o resistor vai esquentar.':'Um resistor comum de 0,25 W aguenta com folga.',P>.25||!isFinite(P))});
+on('bc bi',()=>{const h=val('bc')*.8/val('bi');out('bO',[[isFinite(h)?n(h,1)+' h':'—','duração estimada'],[isFinite(h)?n(h/24,1):'—','dias']])});
+on('sv s1 s2',()=>{const v=val('sv'),a=val('s1')||1,b=val('s2')||1,i=v/(a+b);out('sO',[[eng(a+b,'Ω'),'total'],[eng(i,'A'),'em ambos'],[n(i*a)+' V','no R1'],[n(i*b)+' V','no R2']]);out('pO',[[eng(a*b/(a+b),'Ω'),'total'],[eng(v/a+v/b,'A'),'da fonte'],[eng(v/a,'A'),'no R1'],[eng(v/b,'A'),'no R2']])});
+on('dv d1 d2',()=>{const v=+$('dv').value,a=val('d1')||1,b=val('d2')||1,o=v*b/(a+b);$('dT').textContent=n(v,1)+' V';out('dO',[[n(o)+' V','chega ao pino'],[eng(v/(a+b),'A'),'gasto constante']]);say('dS',o>3.3?'Perigo: passa de 3,3 V e pode danificar o pino. Aumente R1 ou diminua R2.':o>3.1?'Seguro para o pino, mas perto do limite. A leitura analógica perde precisão aqui.':'Seguro para o ESP32.',o>3.3)});
+
+// componentes
+const W='fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
+const P=[
+["Fonte",`<path d="M5 42H70M70 14V70M84 28V56M98 14V70M112 28V56M112 42H165" ${W}/><text x="54" y="24" text-anchor="middle">+</text><text x="130" y="24" text-anchor="middle">−</text>`,"Dá o empurrão que move a corrente. Pode ser o USB, pilhas ou um adaptador de tomada.","Tensão igual à que a carga pede; corrente igual ou maior. O + vai para a entrada e o − para o GND.","USB de 5 V alimentando a placa, que gera os 3,3 V para LEDs e sensores.","Inverter + e −, ou unir o + de duas fontes diferentes."],
+["Resistor",`<path d="M5 42H45l6-16 12 32 12-32 12 32 12-32 12 32 6-16H165" ${W}/>`,"Limita a corrente e divide tensão.","Em série com o que você quer proteger. Não tem lado certo.","220 Ω com um LED; 10 kΩ para manter um pino em nível definido.","Trocar 220 Ω por 22 Ω ao ler as cores. Na dúvida, use o maior."],
+["LED",`<path d="M5 48H62M108 48H165M62 24V72L106 48ZM108 24V72M96 20l12-14M112 22l12-14" ${W}/>`,"Transforma corrente em luz, em um sentido só.","Perna longa para o lado do +; perna curta, do lado chanfrado, para o GND.","GPIO 23 → 220 Ω → LED → GND.","Ligar sem resistor. A corrente sobe demais e queima o LED ou o pino."],
+["Botão",`<path d="M5 58H55M115 58H165M52 38H118M85 38V16" ${W}/><circle cx="58" cy="58" r="5"/><circle cx="112" cy="58" r="5"/>`,"Liga dois pontos enquanto está apertado.","Um lado no pino, o outro no GND, com INPUT_PULLUP. No botão de 4 pernas, use duas em diagonal.","Cada toque liga ou desliga um LED.","O contato vibra e conta vários apertos. Ignore mudanças por cerca de 30 ms."],
+["Potenciômetro",`<path d="M5 52H45l6-14 12 28 12-28 12 28 12-28 12 28 6-14H165M85 6V28M77 20l8 10 8-10" ${W}/>`,"É um resistor ajustável com a mão.","Pontas em 3V3 e GND; pino do meio no GPIO 34. Trocar as pontas só inverte o giro.","Girar para escolher o brilho do LED ou a velocidade do ventilador.","Ligar uma ponta em 5 V: o meio pode mandar 5 V para o pino."],
+["Capacitor",`<path d="M5 42H76M94 42H165M76 14V70M94 14V70" ${W}/>`,"Guarda um pouco de carga e a devolve quando a tensão cai.","Entre o + e o GND, perto da peça. O cerâmico não tem lado; no eletrolítico, a faixa marca o −.","100 nF junto de um sensor; 470 µF na alimentação de um motor.","Inverter o eletrolítico ou passar da tensão escrita nele: pode estourar."],
+["Diodo",`<path d="M5 42H62M106 42H165M62 18V66L104 42ZM106 18V66" ${W}/>`,"Deixa a corrente passar em um sentido só. Gasta cerca de 0,7 V.","A corrente entra pelo anodo e sai pela faixa, o catodo (−).","Em paralelo com um motor, faixa no +, absorve o pico ao desligar.","Inverter o diodo do motor: ele vira um curto na fonte."],
+["Transistor NPN",`<path d="M20 42H74M74 16V68M74 32L112 10V2M74 52L112 74V82M98 72l14 2-6-13" ${W}/>`,"Uma corrente pequena na base controla outra maior.","GPIO → 1 kΩ → base; emissor no GND; carga entre o + e o coletor.","Um BC547 acionando um buzzer de até uns 50 mA.","Esquecer o resistor da base ou confundir as pernas. A ordem muda conforme o modelo."],
+["MOSFET canal N",`<path d="M20 60H66M66 20V64M78 14V28M78 35V49M78 56V70M78 21H118V2M78 63H118V82M78 42H118V63M90 36l-10 6 10 6" ${W}/>`,"Uma chave para cargas grandes, comandada pela tensão no gate.","Gate no GPIO por 220 Ω, com 10 kΩ ao GND; source no GND; carga entre o + e o drain.","Controlar a velocidade de um motor de 12 V com PWM.","Usar um modelo que não liga bem com 3,3 V: ele esquenta e o motor fica fraco."],
+["Relé",`<path d="M12 22H52V62H12ZM12 62L52 22M32 22V4M32 62V80M90 62H112L146 36M146 62H160" ${W}/><circle cx="112" cy="62" r="4"/>`,"Uma chave mecânica acionada por um eletroímã, que isola os dois lados.","Use um módulo pronto: alimentação, GND e um pino de sinal que aceite 3,3 V.","Ligar e desligar uma fita de LED de 12 V.","Pôr a bobina direto no GPIO ou tentar usar PWM."],
+["Regulador",`<path d="M5 34H48M122 34H165M85 58V80M48 14H122V58H48Z" ${W}/><text x="85" y="42" text-anchor="middle">5 → 3,3</text>`,"Recebe uma tensão maior e entrega uma fixa.","Entrada, GND e saída, com os capacitores que o datasheet pede.","Um buck baixa 12 V para 5 V e alimenta o VIN.","Usar um linear com muita diferença: de 12 V para 3,3 V com 0,2 A são 1,7 W de calor."],
+["Sensor resistivo",`<path d="M5 48H50M120 48H165M50 34H120V62H50ZM58 4l12 18M76 4l12 18M60 20l10 2 0-10M78 20l10 2 0-10" ${W}/>`,"Muda de resistência com a luz (LDR) ou a temperatura (termistor).","Monte um divisor: 3V3 → sensor → GPIO 34 → 10 kΩ → GND.","Acender um LED quando escurece.","Ligar sem o segundo resistor. O ESP32 lê tensão, não resistência."],
+["Módulo pronto",`<path d="M30 10H140V60H30ZM50 60V78M73 60V78M97 60V78M120 60V78" ${W}/><text x="85" y="41" text-anchor="middle">VCC GND</text>`,"Placa com um sensor ou tela e as peças de apoio.","Confira a tensão de alimentação, a tensão do sinal e o tipo de comunicação.","Tela OLED em 3V3 e GND, com SDA no 21 e SCL no 22.","Alimentar em 5 V sem conferir se o sinal também sai em 5 V."]];
+$('parts').innerHTML=P.map(p=>`<div><svg viewBox="0 0 170 84" aria-hidden="true">${p[1]}</svg><h3>${p[0]}</h3><p>${p[2]}</p><p><b>Como ligar:</b> ${p[3]}</p><p><b>Exemplo:</b> ${p[4]}</p><p><b>Erro comum:</b> ${p[5]}</p></div>`).join('');
+
+// cores
+const op=k=>C.slice(0,k).map((c,i)=>`<option value="${i}">${c[0]} (${i})</option>`).join('');
+for(const[i,k,d]of[['c1',10,2],['c2',10,2],['c3',10,0],['c4',7,0]]){$(i).innerHTML=op(k);$(i).value=d}
+let five=true;
+const kd=()=>{const b=(five?['c1','c2','c3','c4']:['c1','c2','c4']).map(i=>+$(i).value),z=b.pop(),r=+b.join('')*10**z;$('c3w').hidden=!five;$('k4').setAttribute('aria-pressed',!five);$('k5').setAttribute('aria-pressed',five);
+ $('kS').innerHTML='<path d="M10 45H390" stroke="#9aa1a8" stroke-width="5"/>'+body(80,14,240,62,[...b,z].map(i=>C[i][1]).concat(five?'#7a3f1d':'#b8892b'));out('kO',[[eng(r,'Ω'),five?'tolerância marrom, 1%':'tolerância dourada, 5%']])};
+on('c1 c2 c3 c4',kd);$('k4').onclick=()=>{if(five&&$('c4').value<6)$('c4').value=+$('c4').value+1;five=false;kd()};$('k5').onclick=()=>{if(!five&&$('c4').value>0)$('c4').value=$('c4').value-1;five=true;kd()};
+
+// protoboard
+const rows=[['P0','+',22],['M0','−',44],...'jihgf'.split('').map((l,i)=>['B',l,88+i*22]),...'edcba'.split('').map((l,i)=>['A',l,206+i*22])];
+$('bb').innerHTML='<rect x="1" y="1" width="428" height="328" rx="8" fill="#fafaf5" stroke="#a9aea5"/><path d="M34 9H420" stroke="#cf1b27" stroke-width="2.5"/><path d="M34 57H420" stroke="#1746d1" stroke-width="2.5"/><rect x="1" y="187" width="428" height="8" fill="#d9dcd3"/>'+
+Array.from({length:15},(_,c)=>`<text x="${44+c*26}" y="76" text-anchor="middle" style="fill:#15181d;font-size:13px">${c+1}</text><text x="${44+c*26}" y="318" text-anchor="middle" style="fill:#15181d;font-size:13px">${c+1}</text>`).join('')+
+rows.map(([g,l,y])=>`<text x="16" y="${y+5}" text-anchor="middle" style="fill:#15181d">${l}</text>`+Array.from({length:15},(_,c)=>{const k=g.length>1?g:g+(c+1);return`<g class="hole" data-g="${k}" data-n="${l}${g.length>1?'':c+1}"><rect x="${31+c*26}" y="${y-11}" width="26" height="22" fill="transparent"/><circle cx="${44+c*26}" cy="${y}" r="5.5" fill="#3a4047"/></g>`}).join('')).join('');
+const pick=g=>{document.querySelectorAll('#bb .hole').forEach(h=>{const s=h.dataset.g==g,c=h.lastChild;c.setAttribute('fill',s?'#cf1b27':'#3a4047');c.setAttribute('r',s?8.5:5.5)});
+ const k=g.slice(1);say('bbS',g=='P0'?'Todo o trilho + é um fio só. Ligue o 3V3 em um furo e use em qualquer outro.':g=='M0'?'Todo o trilho − é um fio só. É o lugar ideal para o GND.':`${(g[0]=='A'?'abcde':'fghij').split('').map(l=>l+k).join(', ')} são o mesmo fio.`);document.querySelectorAll('#bbB button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==g))};
+$('bb').onclick=e=>{const h=e.target.closest('.hole');if(h)pick(h.dataset.g)};$('bbB').onclick=e=>{if(e.target.dataset.g)pick(e.target.dataset.g)};pick('B5');
+
+on('w',()=>{const d=+$('w').value,f=d/255,T=68;let p='';for(let i=0;i<4;i++){const x=60+i*T;p+=f==0?`${i?'L':'M'}${x} 120H${x+T}`:f==1?`${i?'L':'M'}${x} 24H${x+T}`:`${i?'L':'M'}${x} 120V24H${x+T*f}V120H${x+T}`}$('wv').setAttribute('d',p);$('wl').setAttribute('opacity',f);out('wO',[[n(f*100,0)+'%','do tempo ligado'],[n(3.3*f)+' V','tensão média']]);$('wC').textContent=`ledcWrite(LED, ${d});`});
+
+// experimentos
+const labs=[
+['Semáforo','Três LEDs, três resistores de 220 ou 330 Ω','Treina: saída digital, um resistor por LED e GND compartilhado.','Para cada cor: GPIO → resistor → perna longa do LED; perna curta → trilho −. Ligue o trilho − ao GND. Vermelho no 23, amarelo no 22, verde no 21.',`const int VERMELHO = 23, AMARELO = 22, VERDE = 21;
+
+void acende(int pino, int ms) {
+  digitalWrite(pino, HIGH);
+  delay(ms);
+  digitalWrite(pino, LOW);
+}
+
+void setup() {
+  pinMode(VERMELHO, OUTPUT);
+  pinMode(AMARELO, OUTPUT);
+  pinMode(VERDE, OUTPUT);
+}
+
+void loop() {
+  acende(VERMELHO, 4000);
+  acende(VERDE, 3000);
+  acende(AMARELO, 1000);
+}`],
+['Um jumper vira botão','Um jumper e o LED do 23','Treina: pull-up, pino flutuando e debounce.','Ligue uma ponta do jumper no GPIO 19. Encoste a outra no GND por um instante: cada toque alterna o LED. Depois troque INPUT_PULLUP por INPUT e veja o pino enlouquecer.',`const int LED = 23, BOTAO = 19;
+bool ligado = false;
+int anterior = HIGH;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+  pinMode(BOTAO, INPUT_PULLUP);  // solto = HIGH, no GND = LOW
+}
+
+void loop() {
+  int agora = digitalRead(BOTAO);
+  if (anterior == HIGH && agora == LOW) {
+    ligado = !ligado;
+    digitalWrite(LED, ligado);
+  }
+  anterior = agora;
+  delay(30);  // ignora a vibracao do contato
+}`],
+['Luz por toque','Um jumper e o LED do 23','Treina: sensor capacitivo. Seu corpo altera a carga elétrica do pino.','Ligue um jumper no GPIO 4 e deixe a outra ponta solta. Não toque nela ao ligar a placa. Depois segure a ponta: o número cai e o LED acende.',`const int LED = 23, TOQUE = 4;
+int limite;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+  delay(500);
+  long soma = 0;
+  for (int i = 0; i < 20; i++) {
+    soma += touchRead(TOQUE);
+    delay(10);
+  }
+  limite = soma / 20 * 0.7;  // 70% do valor sem toque
+}
+
+void loop() {
+  int valor = touchRead(TOQUE);
+  Serial.println(valor);
+  digitalWrite(LED, valor < limite);
+  delay(50);
+}`],
+['Voltímetro caseiro','Dois resistores iguais, de 1 a 10 kΩ','Treina: divisor de tensão e entrada analógica. Mostra a teoria virando número.','3V3 → resistor → ponto do meio → resistor → GND. Ligue o ponto do meio ao GPIO 34. Espere algo perto de 1650 mV. Troque um resistor, faça a conta e compare. Nunca meça mais de 3,3 V.',`const int PINO = 34;
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  long soma = 0;
+  for (int i = 0; i < 50; i++) {
+    soma += analogReadMilliVolts(PINO);
+  }
+  Serial.print(soma / 50);
+  Serial.println(" mV");
+  delay(500);
+}`],
+['LED pelo celular','O LED do 23 e o seu Wi-Fi de 2,4 GHz','Treina: a parte que diferencia o ESP32 de um Arduino comum.','Coloque o nome e a senha da rede, abra o monitor serial e acesse no celular o endereço que aparecer. O celular precisa estar na mesma rede. Não publique o código com a sua senha.',`#include <WiFi.h>
+#include <WebServer.h>
+
+const char* REDE = "NOME_DA_REDE";
+const char* SENHA = "SENHA_DA_REDE";
+const int LED = 23;
+WebServer server(80);
+
+void pagina() {
+  server.send(200, "text/html; charset=utf-8",
+    "<meta name='viewport' content='width=device-width'>"
+    "<h1>LED</h1><h2><a href='/on'>Ligar</a> | "
+    "<a href='/off'>Desligar</a></h2>");
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+  WiFi.begin(REDE, SENHA);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println();
+  Serial.println(WiFi.localIP());
+
+  server.on("/", pagina);
+  server.on("/on", []() { digitalWrite(LED, HIGH); pagina(); });
+  server.on("/off", []() { digitalWrite(LED, LOW); pagina(); });
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+}`],
+['Velocidade de um motor','Motor DC, fonte própria, MOSFET, diodo e resistores de 220 Ω e 10 kΩ','Treina: carga de verdade, a base do ventilador. Precisa de compras.','Monte o esquema da seção de motores. No monitor, digite de 0 a 9 para mudar a velocidade. Teste antes com um LED e resistor no lugar do motor.',`const int MOTOR = 25;
+
+void setup() {
+  Serial.begin(115200);
+  ledcAttach(MOTOR, 20000, 8);  // 20 kHz: acima do que ouvimos
+  ledcWrite(MOTOR, 0);
+}
+
+void loop() {
+  if (Serial.available()) {
+    char c = Serial.read();
+    if (c >= '0' && c <= '9') {
+      int duty = map(c - '0', 0, 9, 0, 255);
+      if (duty > 0) {
+        ledcWrite(MOTOR, 255);  // empurrao para sair do lugar
+        delay(200);
+      }
+      ledcWrite(MOTOR, duty);
+      Serial.println(duty);
+    }
+  }
+}`]];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+$('labL').innerHTML=labs.map((l,i)=>`<article class="lab two"><div><h3>${l[0]}</h3><p><b>Você precisa de:</b> ${l[1]}.</p><p>${l[2]}</p><p>${l[3]}</p></div><div><button class="cp" data-i="${i}">Copiar código</button><pre tabindex="0"><code>${esc(l[4])}</code></pre></div></article>`).join('');
+$('labL').onclick=async e=>{const b=e.target.closest('.cp');if(!b)return;try{await navigator.clipboard.writeText(labs[b.dataset.i][4]);b.textContent='Copiado'}catch{b.textContent='Selecione o código e copie'}setTimeout(()=>b.textContent='Copiar código',2000)};
+
+$('qz').innerHTML=[
+['Uma fonte de 5 V e 10 A queima um ESP32 ligado no VIN?','Não. A tensão está certa e a placa puxa só a corrente de que precisa. Mas, em caso de curto, uma fonte tão forte entrega muito mais corrente e esquenta mais.'],
+['Quanta corrente passa por 1 kΩ ligado em 3,3 V?','I = 3,3 ÷ 1000 = 0,0033 A, ou 3,3 mA.'],
+['Um sensor alimentado com 5 V devolve sinal de 5 V. O que fazer?','Baixar o sinal com um divisor, por exemplo 10 kΩ em cima e 15 kΩ embaixo, que entrega 3 V ao pino.'],
+['O LED está com uma perna em a7 e a outra em c7. Por que não acende?','Porque a7 e c7 são o mesmo fio. As duas pernas estão no mesmo ponto, sem tensão entre elas.'],
+['O motor tem fonte de 12 V, o ESP32 está no USB e o MOSFET não responde. Qual é o primeiro suspeito?','O GND. Sem ligar os dois GNDs, o gate não tem referência para “enxergar” os 3,3 V.'],
+['Posso tirar o resistor do LED se usar PWM em 10%?','Não. Em cada pulso o LED recebe a tensão inteira, e a corrente do pulso fica sem limite.']].map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
