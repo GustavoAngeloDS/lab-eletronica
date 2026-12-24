@@ -61,7 +61,7 @@ Com o interruptor ligado, os quatro efeitos se repetem sem parar.
 
 **Limitação conhecida:** a página só responde quando o efeito atual termina, porque o código usa `delay`.
 
-### ultrassonic-distance
+### ultrasonic-distance
 
 Mede a distância com o sensor ultrassônico HC-SR04 e mostra em centímetros no monitor serial.
 
@@ -91,9 +91,9 @@ ECHO (5 V) ──[10k]──●──[10k]──[10k]── GND
 
 **Como rodar**
 
-Abra `ultrassonic-distance.ino`, envie para a placa e veja o monitor serial em 115200. O valor `999` significa que nenhum eco voltou: caminho livre ou sensor desconectado.
+Abra `ultrasonic-distance.ino`, envie para a placa e veja o monitor serial em 115200. O valor `999` significa que nenhum eco voltou: caminho livre ou sensor desconectado.
 
-### leds_by_distance
+### leds-by-distance
 
 Seis LEDs que mostram a distância de um objeto, como um sensor de estacionamento.
 
@@ -103,7 +103,7 @@ Seis LEDs que mostram a distância de um objeto, como um sensor de estacionament
 | De 40 a 80 cm | Atenção | 19, 21 |
 | Até 40 cm | Perigo | 22, 23 |
 
-Use a mesma montagem do `ultrassonic-distance` e acrescente 6 LEDs, cada um com o seu resistor de 220 Ω: pino → resistor → perna longa do LED; perna curta → GND.
+Use a mesma montagem do `ultrasonic-distance` e acrescente 6 LEDs, cada um com o seu resistor de 220 Ω: pino → resistor → perna longa do LED; perna curta → GND.
 
 **Limitação conhecida:** sem eco, os LEDs de OK acendem, mesmo que o sensor esteja desconectado.
 
