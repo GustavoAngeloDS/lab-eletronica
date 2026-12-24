@@ -173,14 +173,14 @@ Para ver o rosto sem o sensor, mude `USE_SENSOR` para `false` no começo do cód
 
 ### walking-buddy-by-distance
 
-Um boneco que passeia pelo display OLED. De vez em quando ele para, olha para os lados, coça a cabeça ou pula. Quando alguém chega perto, a câmera dá zoom até o rosto encher a tela.
+Um boneco que passeia pelo display OLED. Ele sorteia para onde ir, a velocidade e o que fazer nas pausas. Quando alguém chega perto, a câmera dá zoom até o rosto encher a tela.
 
 | Situação | O que acontece |
 |---|---|
-| Ninguém por perto | O boneco passeia |
+| Ninguém por perto | O boneco anda ou corre para os lados, para o fundo e para a frente. Nas pausas, olha em volta, coça a cabeça, pula, acena, dança, se espreguiça, chuta uma bola, senta ou dorme |
 | Alguém a menos de 30 cm | Ele se assusta, e o zoom mostra o rosto feliz |
 | A pessoa continua ali | Fica sério depois de 5,5 s e bravo depois de 9,5 s |
-| A pessoa passa de 40 cm | Depois de 1 s, o zoom volta e ele retoma o passeio |
+| A pessoa passa de 40 cm | Depois de 1 s, o zoom volta. Às vezes ele dá tchau antes de retomar o passeio |
 
 Usa as mesmas peças e ligações do `oled-distance`. Bibliotecas: U8g2, `DistanceSensor`, `RobotFace` e `WalkingBuddy`.
 

@@ -14,6 +14,9 @@ class RobotFace {
   // Passa para a próxima expressão e, depois da última, volta à primeira
   void cycleMood() { mood = (Mood)((mood + 1) % 4); }
 
+  // true mantém os olhos fechados, como dormindo
+  void setEyesClosed(bool value) { eyesClosed = value; }
+
   // Mexe as pupilas e pisca. Chame uma vez por loop(), com o millis()
   void update(unsigned long now) {
     updatePupils(now);
@@ -37,7 +40,8 @@ class RobotFace {
   int targetX = 0, targetY = 0;    // para onde ela vai
   unsigned long nextLook = 0;      // quando olhar para outro lado
   unsigned long nextBlink = 2000;  // quando piscar
-  bool closed = false;             // olhos fechados?
+  bool blinking = false;           // no meio de uma piscada?
+  bool eyesClosed = false;         // dormindo?
 
   void updatePupils(unsigned long now) {
     // De tempos em tempos, sorteia um novo lugar para olhar
@@ -53,7 +57,7 @@ class RobotFace {
   }
 
   void updateBlink(unsigned long now) {
-    closed = now >= nextBlink;
+    blinking = now >= nextBlink;
     if (now >= nextBlink + 150) {
       nextBlink = now + random(2000, 5000);
     }
@@ -67,7 +71,7 @@ class RobotFace {
     int size = scaled(28);
     int left = x - size / 2;
 
-    if (closed) {
+    if (blinking || eyesClosed) {
       display.drawBox(left, y - scaled(1), size, max(1, scaled(3)));
     } else if (zoom < 0.3) {
       display.drawBox(left, y - size / 2, size, size);  // olho pequeno
