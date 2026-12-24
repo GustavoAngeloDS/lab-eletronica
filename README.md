@@ -107,6 +107,51 @@ Use a mesma montagem do `ultrasonic-distance` e acrescente 6 LEDs, cada um com o
 
 **Limitação conhecida:** sem eco, os LEDs de OK acendem, mesmo que o sensor esteja desconectado.
 
+### oled-distance
+
+Mostra a distância do sensor, em centímetros, no meio de um display OLED.
+
+**Peças**
+
+- As mesmas do `ultrasonic-distance`
+- Display OLED 0,96" I2C de 128x64 (SSD1306)
+
+**Ligações**
+
+Use a mesma montagem do `ultrasonic-distance` e acrescente o display:
+
+| Display | Vai para |
+|---|---|
+| VCC | 3V3 |
+| GND | GND |
+| SDA | 32 |
+| SCL | 33 |
+
+Confira os nomes escritos no display: em alguns modelos, VCC e GND vêm em posições trocadas.
+
+**Como rodar**
+
+1. No gerenciador de bibliotecas da Arduino IDE, instale a **U8g2** (autor: oliver).
+2. Abra `oled-distance.ino` e envie para a placa.
+
+Se nenhum eco voltar, o display mostra uma mensagem de erro no lugar da distância.
+
+### oled-robot-by-distance
+
+Um rosto de robô no display OLED, que pisca, olha para os lados e muda de expressão conforme a distância.
+
+| Distância | Expressão |
+|---|---|
+| 90 cm ou mais | Sério |
+| De 30 a 90 cm | Feliz |
+| Menos de 30 cm | Bravo |
+
+Usa as mesmas peças, ligações e biblioteca do `oled-distance`.
+
+Para ver o rosto sem o sensor, mude `USE_SENSOR` para `false` no começo do código. As expressões passam a trocar a cada 4 segundos, incluindo uma quarta, a de surpreso.
+
+**Limitação conhecida:** sem eco, o rosto fica sério, mesmo que o sensor esteja desconectado.
+
 ## Cuidados
 
 - Os pinos do ESP32 aceitam no máximo 3,3 V. Sensores de 5 V precisam de um divisor de tensão no sinal.
