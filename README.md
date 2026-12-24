@@ -61,9 +61,55 @@ Com o interruptor ligado, os quatro efeitos se repetem sem parar.
 
 **Limitação conhecida:** a página só responde quando o efeito atual termina, porque o código usa `delay`.
 
+### ultrassonic-distance
+
+Mede a distância com o sensor ultrassônico HC-SR04 e mostra em centímetros no monitor serial.
+
+**Peças**
+
+- ESP32 DevKit V1 (30 pinos)
+- Sensor HC-SR04 (5 V)
+- 3 resistores de 10 kΩ
+- Protoboard e jumpers
+
+**Ligações**
+
+| Sensor | Vai para |
+|---|---|
+| VCC | VIN (5 V) |
+| GND | GND |
+| TRIG | 27 |
+| ECHO | 34, **passando pelo divisor de tensão** |
+
+O ECHO devolve 5 V, e o ESP32 aceita no máximo 3,3 V. Três resistores iguais em série baixam o sinal:
+
+```
+ECHO (5 V) ──[10k]──●──[10k]──[10k]── GND
+                    │
+                 GPIO 34 (3,3 V)
+```
+
+**Como rodar**
+
+Abra `ultrassonic-distance.ino`, envie para a placa e veja o monitor serial em 115200. O valor `999` significa que nenhum eco voltou: caminho livre ou sensor desconectado.
+
+### leds_by_distance
+
+Seis LEDs que mostram a distância de um objeto, como um sensor de estacionamento.
+
+| Distância | LEDs acesos | Pinos |
+|---|---|---|
+| Mais de 80 cm | OK | 17 (TX2), 18 |
+| De 40 a 80 cm | Atenção | 19, 21 |
+| Até 40 cm | Perigo | 22, 23 |
+
+Use a mesma montagem do `ultrassonic-distance` e acrescente 6 LEDs, cada um com o seu resistor de 220 Ω: pino → resistor → perna longa do LED; perna curta → GND.
+
+**Limitação conhecida:** sem eco, os LEDs de OK acendem, mesmo que o sensor esteja desconectado.
+
 ## Cuidados
 
-- Os pinos do ESP32 aceitam no máximo 3,3 V.
+- Os pinos do ESP32 aceitam no máximo 3,3 V. Sensores de 5 V precisam de um divisor de tensão no sinal.
 - Todo LED precisa do seu próprio resistor.
 - Desligue o USB antes de mexer nos fios.
 - A página não tem senha. Use só na rede de casa e não a exponha na internet.
