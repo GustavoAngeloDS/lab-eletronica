@@ -7,10 +7,29 @@ Estudos e projetos de eletrônica com ESP32.
 | Pasta | Conteúdo |
 |---|---|
 | [`projetos/`](projetos) | Códigos para o ESP32, um projeto por pasta |
+| [`bibliotecas/`](bibliotecas) | Classes usadas por mais de um projeto |
 | [`guia-fundamentos/`](guia-fundamentos) | Guia interativo: tensão, corrente, resistores, componentes, pinos e PWM |
 | [`protoboard/`](protoboard) | Editor de protoboard que aponta erros de ligação, como LED sem resistor e curto-circuito |
 
 O guia e o editor são páginas web. Baixe o repositório e abra o `index.html` de cada pasta no navegador.
+
+## Bibliotecas
+
+| Biblioteca | O que faz | Precisa de |
+|---|---|---|
+| `DistanceSensor` | Lê a distância do sensor HC-SR04 | |
+| `RobotFace` | Rosto que pisca, olha para os lados e muda de expressão | U8g2 |
+| `WalkingBuddy` | Boneco que passeia pela tela e dá zoom no rosto quando percebe alguém | U8g2, `RobotFace` |
+
+Para instalar no Mac ou Linux, rode uma vez, na pasta do repositório:
+
+```bash
+ln -s "$PWD"/bibliotecas/* ~/Documents/Arduino/libraries/
+```
+
+O comando cria um link para cada biblioteca: a Arduino IDE passa a usar a pasta do repositório, sem cópia. Se preferir, copie as pastas para `Documents/Arduino/libraries`.
+
+A U8g2 (autor: oliver) vem do gerenciador de bibliotecas da Arduino IDE.
 
 ## Projetos
 
@@ -91,7 +110,7 @@ ECHO (5 V) ──[10k]──●──[10k]──[10k]── GND
 
 **Como rodar**
 
-Abra `ultrasonic-distance.ino`, envie para a placa e veja o monitor serial em 115200. O valor `999` significa que nenhum eco voltou: caminho livre ou sensor desconectado.
+Instale a biblioteca [DistanceSensor](#bibliotecas), abra `ultrasonic-distance.ino`, envie para a placa e veja o monitor serial em 115200. O valor `999` significa que nenhum eco voltou: caminho livre ou sensor desconectado.
 
 ### leds-by-distance
 
@@ -146,11 +165,26 @@ Um rosto de robô no display OLED, que pisca, olha para os lados e muda de expre
 | De 30 a 90 cm | Feliz |
 | Menos de 30 cm | Bravo |
 
-Usa as mesmas peças, ligações e biblioteca do `oled-distance`.
+Usa as mesmas peças e ligações do `oled-distance`. Bibliotecas: U8g2, `DistanceSensor` e `RobotFace`.
 
 Para ver o rosto sem o sensor, mude `USE_SENSOR` para `false` no começo do código. As expressões passam a trocar a cada 4 segundos, incluindo uma quarta, a de surpreso.
 
 **Limitação conhecida:** sem eco, o rosto fica sério, mesmo que o sensor esteja desconectado.
+
+### walking-buddy-by-distance
+
+Um boneco que passeia pelo display OLED. De vez em quando ele para, olha para os lados, coça a cabeça ou pula. Quando alguém chega perto, a câmera dá zoom até o rosto encher a tela.
+
+| Situação | O que acontece |
+|---|---|
+| Ninguém por perto | O boneco passeia |
+| Alguém a menos de 30 cm | Ele se assusta, e o zoom mostra o rosto feliz |
+| A pessoa continua ali | Fica sério depois de 5,5 s e bravo depois de 9,5 s |
+| A pessoa passa de 40 cm | Depois de 1 s, o zoom volta e ele retoma o passeio |
+
+Usa as mesmas peças e ligações do `oled-distance`. Bibliotecas: U8g2, `DistanceSensor`, `RobotFace` e `WalkingBuddy`.
+
+**Limitação conhecida:** sem eco, o boneco continua passeando, mesmo que o sensor esteja desconectado.
 
 ## Cuidados
 

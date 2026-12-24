@@ -1,7 +1,9 @@
 #include <Wire.h>
 #include <U8g2lib.h>
+#include <DistanceSensor.h>
 
 const int TRIGGER = 27, ECHO = 34;
+DistanceSensor sensor(TRIGGER, ECHO);
 const int SDA_PIN = 32;
 const int SCL_PIN = 33;
 
@@ -10,8 +12,7 @@ U8G2_SSD1306_128X64_NONAME_F_HW_I2C display(U8G2_R0, U8X8_PIN_NONE, SCL_PIN, SDA
 void setup() {
   Serial.begin(115200);
 
-  pinMode(TRIGGER, OUTPUT);
-  pinMode(ECHO, INPUT);
+  sensor.begin();
 
   display.begin();
   display.enableUTF8Print();
@@ -19,10 +20,10 @@ void setup() {
 }
 
 void loop() {
-  float distance = readDistance();
+  float distance = sensor.readCm();
 
   display.clearBuffer();
-  if(distance == 999) {
+  if(distance == DistanceSensor::NO_ECHO) {
     drawCentered("FAIL TO READ DISTANCE");
   } else {
     drawCentered(distance);
@@ -41,19 +42,4 @@ void drawCentered(float value) {
   char text[20];
   snprintf(text, sizeof(text), "%.0f cm", value);
   drawCentered(text); 
-}
-
-float readDistance() {
-  digitalWrite(TRIGGER, LOW);
-  delayMicroseconds(2);
-  
-  digitalWrite(TRIGGER, HIGH);
-  delayMicroseconds(10);
-
-  digitalWrite(TRIGGER, LOW);
-
-  long tempo = pulseIn(ECHO, HIGH, 25000);
-  if (tempo == 0) return 999;
-
-  return tempo * 0.0343 / 2;
 }
